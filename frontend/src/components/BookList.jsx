@@ -25,8 +25,38 @@ function Cover({ book: b }) {
   );
 }
 export default function BookList({ books, edit, change, busy }) {
+  const [pending, setPending] = React.useState(null);
+  const prompt = React.useRef(null);
+  React.useEffect(() => {
+    if (pending) prompt.current.showModal();
+  }, [pending]);
   return (
     <main>
+      <dialog
+        ref={prompt}
+        aria-labelledby="delete-title"
+        onClose={() => setPending(null)}
+      >
+        <h2 id="delete-title">Delete book?</h2>
+        <p style={{ marginTop: 12, overflowWrap: "anywhere" }}>
+          Remove “{pending?.title}” from the library? This cannot be undone.
+        </p>
+        <footer>
+          <button autoFocus onClick={() => prompt.current.close()}>
+            Cancel
+          </button>
+          <button
+            style={{ background: "#a03a26" }}
+            disabled={busy}
+            onClick={() => {
+              prompt.current.close();
+              change("DELETE", pending.id);
+            }}
+          >
+            Delete book
+          </button>
+        </footer>
+      </dialog>
       {books.map((b) => (
         <article key={b.id}>
           <div className="info">
@@ -73,10 +103,7 @@ export default function BookList({ books, edit, change, busy }) {
               className="icon"
               disabled={busy}
               aria-label={"Delete " + b.title}
-              onClick={() =>
-                confirm("Delete “" + b.title + "” from the library?") &&
-                change("DELETE", b.id)
-              }
+              onClick={() => setPending(b)}
             >
               <Trash2 />
             </button>
