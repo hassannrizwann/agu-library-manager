@@ -1,0 +1,349 @@
+{
+  "info": {
+    "name": "Shelfmark - live REST checks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "https://agu-library-manager-production.up.railway.app"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /health | 200",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/books | 200",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/books?genre=A&genre=B | 400",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books?genre=A&genre=B"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const payload = pm.response.json();",
+              "pm.test(payload.message, () => pm.expect(payload.message).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/books | 400",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/books",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const payload = pm.response.json();",
+              "pm.test(payload.message, () => pm.expect(payload.message).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/books | 201",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/books",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Shelfmark endpoint check\",\"author\":\"API Lab\",\"genre\":\"Testing\",\"publishedYear\":2020}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const payload = pm.response.json();",
+              "if (pm.response.code === 201) pm.variables.set('bookId', payload.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/books/:id | 200",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/{{bookId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/books/bad | 400",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/bad"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const payload = pm.response.json();",
+              "pm.test(payload.message, () => pm.expect(payload.message).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /api/books/:id | 200",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/api/books/{{bookId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Shelfmark endpoint check\",\"author\":\"API Lab\",\"genre\":\"Testing\",\"publishedYear\":2021}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /api/books/:id | 400",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/api/books/{{bookId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Shelfmark endpoint check\",\"author\":\"API Lab\",\"genre\":\"Testing\",\"publishedYear\":0}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const payload = pm.response.json();",
+              "pm.test(payload.message, () => pm.expect(payload.message).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH /api/books/:id | 200",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/books/{{bookId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"isAvailable\":false}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH /api/books/:id | 400",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/books/{{bookId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"isAvailable\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const payload = pm.response.json();",
+              "pm.test(payload.message, () => pm.expect(payload.message).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/books/:id | 200",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/books/{{bookId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/books/:id | 404",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/{{bookId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "const payload = pm.response.json();",
+              "pm.test(payload.message, () => pm.expect(payload.message).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/books/:id | 404",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/books/{{bookId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "const payload = pm.response.json();",
+              "pm.test(payload.message, () => pm.expect(payload.message).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+
