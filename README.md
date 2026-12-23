@@ -17,6 +17,10 @@ Run backend/sql/schema.sql once in the SQL editor. Copy backend/.env.example to 
 
 ## Test and deploy
 
+Issue sets a 14-day loan. Click the borrower line or Edit to record a nickname and due date. Existing undated loans remain undated until edited. Overdue means a due date earlier than today in the viewer's local calendar. Returning clears the loan. Borrower names stay in this browser's local storage and are excluded from REST requests and CSV exports. Avoid real personal information on shared devices. Stars and theme also persist locally. Export CSV downloads the current filtered and sorted catalog.
+
+On an existing database, run the two ADD COLUMN clauses in backend/sql/schema.sql before deploying the API. No existing rows need to be replaced.
+
 Import tests/Shelfmark.postman_collection.json into Postman and run in order. The default base targets the live API. The collection creates and removes a temporary record. Alternatively run `npx newman run tests/Shelfmark.postman_collection.json` from the root.
 
 Railway uses /backend, npm start, PORT, DATABASE_URL and CORS_ORIGIN. Vercel uses frontend, Vite, npm run build and dist. Set VITE_API_URL to the Railway origin and redeploy after changes. Never place DATABASE_URL in Vite.

@@ -1,5 +1,12 @@
 import React from "react";
-import { Pencil, Trash2, ArrowUpRight, CornerDownLeft } from "lucide-react";
+import {
+  Pencil,
+  Trash2,
+  ArrowUpRight,
+  CornerDownLeft,
+  Star,
+} from "lucide-react";
+import { day, late } from "../catalog";
 const colors = [
   "#20655d",
   "#b74e38",
@@ -24,7 +31,16 @@ function Cover({ book: b }) {
     </div>
   );
 }
-export default function BookList({ books, edit, change, busy }) {
+export default function BookList({
+  books,
+  edit,
+  change,
+  busy,
+  stars,
+  star,
+  names,
+  today,
+}) {
   const [pending, setPending] = React.useState(null);
   const prompt = React.useRef(null);
   React.useEffect(() => {
@@ -62,8 +78,16 @@ export default function BookList({ books, edit, change, busy }) {
           <div className="info">
             <Cover book={b} />
             <div>
-              <span className={b.isAvailable ? "" : "issued"}>
-                {b.isAvailable ? "Available" : "Issued"}
+              <span
+                className={
+                  b.isAvailable ? "" : late(b, today) ? "overdue" : "issued"
+                }
+              >
+                {b.isAvailable
+                  ? "Available"
+                  : late(b, today)
+                    ? "Overdue"
+                    : "Issued"}
               </span>
               <h3>{b.title}</h3>
               <p>{b.author}</p>
@@ -72,11 +96,26 @@ export default function BookList({ books, edit, change, busy }) {
               </small>
             </div>
           </div>
+          {!b.isAvailable && (
+            <button className="loan" onClick={() => edit(b)} disabled={busy}>
+              {names[b.loanId] || "Add borrower"} ·{" "}
+              {b.dueDate
+                ? (late(b, today) ? "Overdue since " : "Due ") +
+                  new Date(b.dueDate + "T12:00:00").toLocaleDateString(
+                    "en-GB",
+                    { day: "numeric", month: "short", year: "numeric" },
+                  )
+                : "Set due date"}
+            </button>
+          )}
           <footer>
             <button
               disabled={busy}
               onClick={() =>
-                change("PATCH", b.id, { isAvailable: !b.isAvailable })
+                change("PATCH", b.id, {
+                  isAvailable: !b.isAvailable,
+                  dueDate: b.isAvailable ? day(14) : null,
+                })
               }
             >
               {b.isAvailable ? (
@@ -90,6 +129,14 @@ export default function BookList({ books, edit, change, busy }) {
                   Return
                 </>
               )}
+            </button>
+            <button
+              className="icon favorite"
+              aria-label={"Favorite " + b.title}
+              aria-pressed={stars.includes(b.id)}
+              onClick={() => star(b.id)}
+            >
+              <Star />
             </button>
             <button
               className="icon"

@@ -1,6 +1,120 @@
 * {
   box-sizing: border-box;
 }
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0 0 20px;
+}
+.actions button,
+.loan {
+  font-size: 13px;
+  background: #e8efe8;
+  color: #215848;
+  padding: 10px 13px;
+}
+.actions button[aria-pressed="true"] {
+  background: #175441;
+  color: white;
+}
+.actions button:nth-child(3) {
+  margin-left: auto;
+}
+.actions button:last-child {
+  padding: 10px;
+}
+.favorite[aria-pressed="true"] svg {
+  fill: #f5bd47;
+  color: #ad6e03;
+}
+button.loan {
+  margin-top: 14px;
+  justify-content: flex-start;
+  text-align: left;
+  overflow-wrap: anywhere;
+  display: block;
+}
+span.overdue {
+  color: #a42e24;
+  background: #ffe4df;
+}
+:root.dark {
+  color-scheme: dark;
+  color: #e1f3e8;
+  background: #101c1a;
+  --green: #24664f;
+  --line: #375049;
+}
+.dark header,
+.dark article,
+.dark dialog,
+.dark .icon,
+.dark .tools label,
+.dark form input:not([type="checkbox"]),
+.dark select {
+  background: #192b26;
+  color: #e0eee6;
+}
+.dark header {
+  box-shadow: 0 0 0 100vmax #192b26;
+}
+.dark section {
+  background: #233d32;
+}
+.dark .tools input,
+.dark h3,
+.dark strong {
+  color: #f1f9f3;
+}
+.dark p,
+.dark small,
+.dark nav small {
+  color: #b3c9bf;
+}
+.dark [role="alert"] {
+  color: #ffb3a6;
+}
+.dark footer {
+  border-color: var(--line);
+}
+.dark .actions button:not([aria-pressed="true"]),
+.dark aside button:not([aria-pressed="true"]),
+.dark footer button:first-child,
+.dark button.loan {
+  color: #c5ead9;
+  background: #28483e;
+}
+.dark .icon:hover {
+  background: #37584b;
+}
+.dark .cover small {
+  color: inherit;
+}
+.dark option {
+  background: #192b26;
+}
+@media (max-width: 600px) {
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 6px;
+  }
+  .actions button {
+    font-size: 12px;
+    padding: 10px 5px;
+  }
+  .actions button:nth-child(3) {
+    grid-row: 2;
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .actions button:last-child {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
 :root {
   font:
     14px "Inter Variable",
