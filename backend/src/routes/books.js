@@ -6,9 +6,11 @@ const columns = {
   genre: "genre",
   publishedYear: "published_year",
   isAvailable: "is_available",
+  dueDate: "due_date",
 };
 const fields =
-  'id,title,author,genre,published_year AS "publishedYear",is_available AS "isAvailable",created_at';
+  `id,title,author,genre,published_year AS "publishedYear",is_available AS "isAvailable",
+   to_char(due_date,'YYYY-MM-DD') AS "dueDate", loan_id AS "loanId",created_at`;
 function invalid(body, partial) {
   if (!body || Array.isArray(body) || !Object.keys(body).length)
     return "Provide book fields";
@@ -33,6 +35,13 @@ function invalid(body, partial) {
     return "Enter a publication year between 1 and " + max;
   if ("isAvailable" in body && typeof body.isAvailable !== "boolean")
     return "isAvailable must be boolean";
+  const due = body.dueDate;
+  if (due != null) {
+    if (typeof due !== "string" || !/^[1-9]\d{3}-\d\d-\d\d$/.test(due) ||
+        !Number.isFinite(Date.parse(due)) || new Date(due).toISOString().slice(0,10) !== due)
+      return "Enter a valid due date in YYYY-MM-DD format";
+    if (body.isAvailable !== false) return "Set isAvailable to false for a loan";
+  }
 }
 router.param("id", (req, res, next, id) =>
   /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647
@@ -79,9 +88,21 @@ function save(req, res, next) {
   const message = invalid(req.body, req.method === "PATCH");
   if (message) return res.status(400).json({ message });
   if (req.method === "PUT") req.body.isAvailable ??= true;
+  const available = req.body.isAvailable;
+  if (available === true) req.body.dueDate = null;
   const names = Object.keys(req.body).map((k) => columns[k]),
     args = Object.values(req.body),
     params = names.map((_, i) => "$" + (i + 1));
+  if (available !== undefined) {
+    names.push("loan_id");
+    params.push(available ? "NULL" : req.method === "POST"
+      ? "gen_random_uuid()" : "coalesce(loan_id,gen_random_uuid())");
+    if (!available && !("dueDate" in req.body)) {
+      names.push("due_date");
+      params.push(req.method === "POST" ? "CURRENT_DATE + 14" :
+        "coalesce(due_date, CURRENT_DATE + 14)");
+    }
+  }
   const sql =
     req.method === "POST"
       ? `INSERT INTO books (${names}) VALUES (${params})`

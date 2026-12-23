@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS books (
  is_available boolean NOT NULL DEFAULT true,
  created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE books ADD COLUMN IF NOT EXISTS due_date date,
+ ADD COLUMN IF NOT EXISTS loan_id uuid;
 ALTER TABLE books ENABLE ROW LEVEL SECURITY;
 DO $$
 BEGIN

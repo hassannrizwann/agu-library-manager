@@ -21,6 +21,7 @@ export async function connect() {
     connectionTimeoutMillis: 10000,
   });
   pool.on("error", (e) => console.error("Postgres connection error", e.code));
-  await pool.query("SELECT id FROM books LIMIT 1");
+  // Refuse to serve a new release against an unmigrated catalog.
+  await pool.query("SELECT id, due_date, loan_id FROM books LIMIT 1");
   return pool;
 }
